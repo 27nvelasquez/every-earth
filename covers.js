@@ -19,7 +19,9 @@ xanim:['Bangers','comic'],nineties:['Bangers','comic'],evo:['Russo One','comic']
 blade:['Pirata One','grit'],dd03:['Cinzel','metal'],ghost:['Metal Mania','grit'],hulk03:['Alfa Slab One','metal'],hulktv:['Alfa Slab One','flat'],
 pun89:['Black Ops One','grit'],pun04:['Black Ops One','grit'],pun08:['Black Ops One','neon'],howardd:['Shrikhand','flat'],cap90:['Alfa Slab One','flat'],fury98:['Special Elite','flat'],manthing:['Creepster','grit']};
 const HEAVY={Teko:700,Orbitron:900,Cinzel:900};
-const faceReady = () => typeof document==='undefined'||!document.fonts ? Promise.resolve() : Promise.all([...new Set(Object.values(FACES).map(f=>f[0]))].map(f=>document.fonts.load(`${HEAVY[f]||400} 40px "${f}"`).catch(()=>0)));
+/* the card lettering loads after the page is up, so it never holds up the first screen */
+const faceSheet = typeof document==='undefined' ? null : new Promise(r=>{const l=document.createElement('link');l.rel='stylesheet';l.onload=l.onerror=r;l.href='https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Anton&family=Bangers&family=Black+Ops+One&family=Cinzel:wght@900&family=Creepster&family=Limelight&family=Luckiest+Guy&family=Metal+Mania&family=Monoton&family=Orbitron:wght@900&family=Permanent+Marker&family=Pirata+One&family=Righteous&family=Russo+One&family=Saira+Stencil+One&family=Shrikhand&family=Special+Elite&family=Staatliches&family=Teko:wght@700&display=swap';document.head.append(l)});
+const faceReady = () => !faceSheet||!document.fonts ? Promise.resolve() : faceSheet.then(()=>Promise.all([...new Set(Object.values(FACES).map(f=>f[0]))].map(f=>document.fonts.load(`${HEAVY[f]||400} 40px "${f}"`).catch(()=>0))));
 
 function rng(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
 function mix(a,b,t){const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
