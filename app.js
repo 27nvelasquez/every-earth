@@ -1,6 +1,6 @@
 /* Every Earth: layout, camera, drawing and controls */
 {
-const VERSION='2026-12-26.5';
+const VERSION='2026-12-26.6';
 /* a phone holding an old copy swaps to the new one straight away, once */
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^[\d.-]{8,20}$/.test(v)||v===VERSION)return;try{if(sessionStorage.getItem('every-earth.v')===v)return;sessionStorage.setItem('every-earth.v',v)}catch{return}location.reload()}).catch(()=>{});
 const $=s=>document.querySelector(s),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -309,7 +309,7 @@ function tap(x,y,n){for(const s of STRANDS)if(s.on&&x>s.bx[0]&&x<s.bx[2]&&y>s.bx
   const t=hit(x,y);if(t)return select(t);
   if(document.body.classList.contains('open'))shut()}
 gl0.addEventListener('mousemove',e=>{lookAt(e.clientX,e.clientY);if(!ptr.size)gl0.style.cursor=hit(e.clientX,e.clientY)?'pointer':''});
-addEventListener('keydown',e=>{if(intro.on){intro.skip=true;return}if(e.target.matches('input'))return e.key==='Escape'&&panel(null);wake();const open=document.body.classList.contains('open');
+addEventListener('keydown',e=>{if(intro.on){intro.skip=true;return}if(!$('#add').hidden){if(e.key==='Escape')askClose();return}if(e.target.matches('input'))return e.key==='Escape'&&panel(null);wake();const open=document.body.classList.contains('open');
   if(e.key==='Escape')$('#listP').hidden&&$('#aboutP').hidden?shut():panel(null);
   else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const d=e.key==='ArrowRight'?1:-1;if(open){e.preventDefault();go(d)}else fly(cam.x+d*W/cam.k*.4,cam.y,cam.k,{flat:1,dur:.4})}
   else if(!open&&(e.key==='ArrowUp'||e.key==='ArrowDown'))fly(cam.x,cam.y+(e.key==='ArrowUp'?1:-1)*H/cam.k*.25,cam.k,{flat:1,dur:.4});
@@ -328,7 +328,7 @@ function select(t,s,o={}){wake();s=s||(track&&t.tracks.includes(track)&&document
   const opened=document.body.classList.contains('open');cur=t;document.body.classList.add('open');sheet.classList.add('on');sizeShift();if(!opened&&side())drawMini();
   if(s!==track||!opened||!car.children.length){track=s;buildCar()}focus=null;tint(s);idx=s.list.indexOf(t);center(idx,opened&&!o.jump);details();
   fly(t.x,t.y,kRead(),{});try{history.replaceState(null,'','#'+t.id)}catch{}if(!opened)$('#ttl').focus({preventScroll:true});$('#scroll').scrollTop=0}
-function shut(){if(!document.body.classList.contains('open'))return;document.body.classList.remove('open');sheet.classList.remove('on');cur=track=null;follow=null;sizeShift();if(side())drawMini();try{history.replaceState(null,'','#')}catch{}gl0.focus({preventScroll:true})}
+function shut(){if(!document.body.classList.contains('open'))return;document.body.classList.remove('open');sheet.classList.remove('on');cur=track=null;follow=null;sizeShift();if(side())drawMini();try{history.replaceState(null,'','#')}catch{}gl0.focus({preventScroll:true});if(readyAt&&!asked)ask()}
 function buildCar(){car.replaceChildren(...track.list.map((t,i)=>{const b=el('button');b.append(el('canvas'));b.setAttribute('aria-label',t.title);b.onclick=()=>{if(i!==idx)go(i-idx)};return b}))}
 const pitch=()=>car.children.length>1?car.children[1].offsetLeft-car.children[0].offsetLeft:1;
 function center(i,smoothly){quiet=performance.now()+(smoothly?700:160);car.scrollTo({left:i*pitch(),behavior:smoothly&&!CALM.matches?'smooth':'instant'});paintNear()}
@@ -371,6 +371,30 @@ function list(){const q=norm($('#q').value).trim(),out=[];for(const s of STRANDS
   $('#list').replaceChildren(...(out.length?out:[el('p','','Nothing matches that. Try a title, an actor, or a number like 828.')]))}
 $('#q').oninput=list;
 
+/* ---------- Add to Home Screen: asked when it is open in a browser, never inside the installed app ---------- */
+const INST='every-earth.install',UA=navigator.userAgent,touchMac=/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,isIPad=/iPad/.test(UA)||touchMac,isIOS=/iPhone|iPod/.test(UA)||isIPad,isAnd=/Android/.test(UA),isPhone=isIOS||isAnd;
+const asApp=()=>navigator.standalone===true||['standalone','fullscreen','minimal-ui','window-controls-overlay'].some(m=>matchMedia(`(display-mode:${m})`).matches);
+let prompt=null,asked=false,after=null,readyAt=0;const canAsk='onbeforeinstallprompt'in window;
+const never=()=>{try{return localStorage.getItem(INST)==='never'}catch{return false}},stop=()=>{try{localStorage.setItem(INST,'never')}catch{}};
+const ICON={share:'<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>',plus:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',dots:'<path d="M5 12v.01M12 12v.01M19 12v.01" stroke-width="3.4"/>',menu:'<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3.4"/>'};
+/* a step is words with {icon} where the browser shows that button */
+function howTo(){const v=+(UA.match(/Version\/(\d+)/)||[])[1]||0,share='Tap Share {share}',add='Scroll down and tap Add to Home Screen {plus}',end='Tap Add';
+  if(isIOS){if(/CriOS|FxiOS|EdgiOS/.test(UA))return['Tap Share {share} by the address bar or in the menu',add,end];if(!/Safari\//.test(UA))return['Open this page in Safari',share,add];if(!isIPad&&v>=26)return['Tap {dots} beside the address bar, then Share {share}',add,end];return[share,add,end]}
+  if(isAnd)return['Open the browser menu {menu}','Tap Add to Home screen, or Install'];
+  if(/Macintosh/.test(UA)&&/Version\/\d+.*Safari\//.test(UA)&&v>=17)return['In the menu bar, choose File, then Add to Dock','Click Add'];
+  return['Open this page in Chrome or Edge','Click Install when this pop-up appears there']}
+function fillAsk(){const d=$('#add'),place=isPhone?'Home Screen':/Macintosh/.test(UA)&&!canAsk&&/Version\//.test(UA)?'Dock':'desktop';$('#addT').textContent=`Add Every Earth to your ${place}`;$('#addP').textContent=isPhone?'It opens full screen, from its own icon.':'It opens in its own window, from its own icon.';$('#addGo').hidden=!prompt;$('#addNo').textContent=prompt?'Not now':'Got it';$('#addNo').className=prompt?'':'go';$('#addGo').textContent=isPhone?'Add it now':'Install';
+  const ol=$('#addS');ol.hidden=!!prompt;ol.replaceChildren(...howTo().map(t=>{const li=el('li'),x=el('span');t.split(/\{(\w+)\}/).forEach((q,i)=>{if(i%2){const g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('viewBox','0 0 24 24');g.setAttribute(...(q==='dots'||q==='menu'?['aria-label','the three dots']:['aria-hidden','true']));if(q==='dots'||q==='menu')g.setAttribute('role','img');g.innerHTML=ICON[q];x.append(g)}else x.append(q)});li.append(x);return li}))}
+function askOpen(){asked=true;fillAsk();$('#add').hidden=false;document.body.classList.add('asking');$('#add>div').focus({preventScroll:true})}
+function askClose(){if($('#add').hidden)return;$('#add').hidden=true;document.body.classList.remove('asking');gl0.focus({preventScroll:true});after?.();after=null}
+/* wait for a quiet moment: the opening is over and no title is open */
+function ask(then){after=then||null;readyAt=readyAt||performance.now();if(asked||asApp()||never()||self!==top||canAsk&&!prompt){const f=after;after=null;f?.();return}setTimeout(()=>{if(asked)return;if(isOpen()||document.body.classList.contains('asking'))return;askOpen()},700)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;$('#bAdd').hidden=false;if(!$('#add').hidden)fillAsk();else if(readyAt&&!isOpen())ask()});
+addEventListener('appinstalled',()=>{stop();prompt=null;askClose()});
+$('#addGo').onclick=async()=>{const e=prompt;if(!e)return;prompt=null;try{await e.prompt();const c=await e.userChoice;if(c?.outcome==='accepted')stop()}catch{}askClose()};
+$('#addNo').onclick=askClose;$('#addX').onclick=()=>{stop();askClose()};$('#add').onclick=e=>{if(e.target===$('#add'))askClose()};
+$('#bAdd').hidden=asApp()||self!==top||canAsk;$('#bAdd').onclick=()=>{panel(null);askOpen()};
+
 /* ---------- Start ---------- */
 let ok=false;try{ok=initGL()}catch(e){console.error(e)}
 if(!ok){document.body.classList.remove('intro');$('#intro').remove();list();$('#listP').hidden=false;document.querySelectorAll('[data-shut]')[0].hidden=true;$('#q').placeholder='Search (the map needs WebGL, so here is the list)'}
@@ -381,8 +405,8 @@ else{
   const open=id=>{const t=T[id];if(t&&t!==cur)select(t,null,{jump:1})};addEventListener('hashchange',()=>open(location.hash.slice(1)));
   const hint=()=>{$('#hint').classList.remove('off');setTimeout(()=>$('#hint').classList.add('off'),6500)},reveal=()=>{document.body.classList.remove('intro');setTimeout(()=>$('#intro').remove(),900)};
   const begin=st=>{const h=st?.id||location.hash.slice(1),t=T[h]||T[START];if(st?.q)$('#q').value=st.q;const k=()=>clamp(Math.min(VW()*.16,VH()*.19),54,110),dx=()=>-(W>H?1:.4),dy=()=>-(isShort?1.1:1.5);
-    if(st)intro.on=false;intro.goal={x:t.x,y:t.y,k,dx,dy};intro.end=()=>{reveal();idle=0;T[h]?open(h):hint()};$('#intro').onpointerdown=()=>{intro.skip=true};
-    if(!intro.on){grow=XMAX+12;cam.x=t.x+dx();cam.y=t.y+dy();cam.k=k();const t0=performance.now(),w=()=>{if(facesIn&&atlasDone||performance.now()-t0>4000||st){reveal();T[h]?open(h):hint()}else setTimeout(w,120)};w()}};
+    if(st)intro.on=false;intro.goal={x:t.x,y:t.y,k,dx,dy};intro.end=()=>{reveal();idle=0;T[h]?(readyAt=performance.now(),open(h)):ask(hint)};$('#intro').onpointerdown=()=>{intro.skip=true};
+    if(!intro.on){grow=XMAX+12;cam.x=t.x+dx();cam.y=t.y+dy();cam.k=k();const t0=performance.now(),w=()=>{if(facesIn&&atlasDone||performance.now()-t0>4000||st){reveal();T[h]?(readyAt=performance.now(),open(h)):ask(hint)}else setTimeout(w,120)};w()}};
   self.claude?.hot?.snapshot?.(()=>({id:cur?.id,q:$('#q').value}));self.claude?.hot?.ready?self.claude.hot.ready(begin):begin(self.claude?.hot?.data);
   Promise.race([faceReady(),new Promise(r=>setTimeout(r,3500))]).then(()=>{facesIn=true;if(track)paintAll()});let late=false;setTimeout(()=>{late=true},3400);faceReady().then(()=>{if(late){atlasNext=0;atlasDone=false;if(track)paintAll()}});
   requestAnimationFrame(t=>{last=t;loop(t)});
