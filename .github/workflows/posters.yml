@@ -1,0 +1,24 @@
+name: Posters and watch options
+# Add a free TMDB key as the repository secret TMDB_KEY, then run this once. After that it runs every day.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 9 * * *'
+permissions:
+  contents: write
+concurrency: posters
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look everything up
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+        run: mkdir -p /tmp/out && node tools/posters.mjs /tmp/out/titles.json
+      - name: Save the list
+        run: |
+          [ -f /tmp/out/titles.json ] || exit 0
+          cd /tmp/out && git init -q -b data && git add titles.json
+          git -c user.name=every-earth -c user.email=actions@users.noreply.github.com commit -qm "Posters and watch options"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data

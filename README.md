@@ -5,7 +5,16 @@ Every Marvel movie and show on animated, branching timelines. Swipe through univ
 Live: https://27nvelasquez.github.io/every-earth/
 
 - `data.js`: every title, timeline and crossover. Add a row to `TITLES`, then its id to a timeline in `STRANDS`.
-- `covers.js`: draws the abstract covers.
+- `covers.js`: sets the title cards.
+- `tools/posters.mjs` and `.github/workflows/posters.yml`: look up official posters and US watch options once a day.
 - `app.js`: layout, camera, drawing and controls.
+
+## Turn on real posters
+
+1. Make a free account at themoviedb.org and request an API key (Settings, then API).
+2. In this repository: Settings, Secrets and variables, Actions, New repository secret. Name it `TMDB_KEY` and paste the key.
+3. Actions, "Posters and watch options", Run workflow. After that it runs every day.
+
+Without a key the app shows its own title cards. This product uses the TMDB API but is not endorsed or certified by TMDB. Watch options come from JustWatch.
 
 No build step. This is an unofficial fan project, not connected to or endorsed by Marvel, Disney or Sony. Titles and names belong to their owners.
