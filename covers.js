@@ -66,7 +66,7 @@ comic(g,C){return C[3]},neon(g,C){return mix(C[3],'#ffffff',.45)},deco(g,C,y,h){
 
 let GRAIN;
 function paintCover(g,w,h,t){
-  const C=PAL[t.art.split('/')[1]],R=rng(t.id),[face,fin]=FACES[(t.home||{id:'mcu'}).id]||FACES.mcu,font=s=>`${HEAVY[face]||400} ${s}px "${face}","Sofia Sans Extra Condensed",Impact,sans-serif`;
+  const C=PAL[t.art.split('/')[1]],R=rng(t.id),[face,fin]=FACES[t.home?.face||t.home?.id]||FACES.mcu,font=s=>`${HEAVY[face]||400} ${s}px "${face}","Sofia Sans Extra Condensed",Impact,sans-serif`;
   if(!GRAIN){GRAIN=document.createElement('canvas');GRAIN.width=GRAIN.height=128;const c=GRAIN.getContext('2d'),d=c.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=Math.random()*255;d.data[i+3]=255}c.putImageData(d,0,0)}
   g.save();g.scale(w/200,h/300);g.beginPath();g.rect(0,0,200,300);g.clip();GROUND[fin](g,R,C);
   g.globalAlpha=.10;g.globalCompositeOperation='overlay';for(let y=0;y<300;y+=100)for(let x=0;x<200;x+=100)g.drawImage(GRAIN,x,y,100,100);g.globalAlpha=1;g.globalCompositeOperation='source-over';
@@ -85,4 +85,21 @@ function paintCover(g,w,h,t){
   if(tilt)g.setTransform(w/200,0,0,h/300,0,0);
   g.font='600 13px "Hanken Grotesk",system-ui,sans-serif';g.textAlign='center';g.fillStyle=fin==='comic'||fin==='flat'?C[3]:mix(C[3],C[2],.3);if(fin==='comic'){g.fillStyle=C[0];g.beginPath();g.roundRect(78,269,44,21,10.5);g.fill();g.fillStyle=C[3]}g.fillText(t.date.slice(0,4),100,fin==='deco'?276:284);
   g.restore();
+}
+
+/* An episode: its own picture on top, number and name below */
+function paintEpisode(g,w,h,t,im){
+  const c=t.home.color,deep=mix(c,'#070b10',.86);g.save();g.scale(w/200,h/300);g.fillStyle=deep;g.fillRect(0,0,200,300);const H=166;
+  if(im){const k=Math.max(200/im.width,H/im.height),x=(200-im.width*k)/2,y=(H-im.height*k)/2;g.save();g.beginPath();g.rect(0,0,200,H);g.clip();g.imageSmoothingQuality='high';g.drawImage(im,x,y,im.width*k,im.height*k);g.restore()}
+  else{const f=g.createLinearGradient(0,0,200,H);f.addColorStop(0,mix(c,'#070b10',.35));f.addColorStop(1,mix(c,'#070b10',.78));g.fillStyle=f;g.fillRect(0,0,200,H)}
+  const f=g.createLinearGradient(0,H-50,0,H);f.addColorStop(0,deep+'00');f.addColorStop(1,deep);g.fillStyle=f;g.fillRect(0,H-50,200,51);
+  g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=c;g.font='800 50px "Sofia Sans Extra Condensed",Impact,sans-serif';g.fillText('S'+t.sn+' E'+t.en,14,H+34);
+  g.fillStyle='#f6eee0';g.font='600 27px "Sofia Sans Extra Condensed",Impact,sans-serif';const W=t.title.replace(/^What If\.\.\. ?/,'').split(' '),L=[''];
+  for(const q of W){const n=(L.at(-1)+' '+q).trim();if(g.measureText(n).width>172&&L.at(-1))L.push(q);else L[L.length-1]=n}
+  L.slice(0,3).forEach((l,i)=>g.fillText(i===2&&L.length>3?l+'...':l,14,H+66+i*27,174));g.restore();
+}
+function paintCard(g,w,h,t,im){
+  if(t.ep)return paintEpisode(g,w,h,t,im);
+  if(!im)return paintCover(g,w,h,t);
+  const k=Math.max(w/im.width,h/im.height);g.imageSmoothingQuality='high';g.drawImage(im,(w-im.width*k)/2,(h-im.height*k)/2,im.width*k,im.height*k);
 }

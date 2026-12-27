@@ -4,9 +4,9 @@ Every Marvel movie and show on animated, branching timelines. Swipe through univ
 
 Live: https://27nvelasquez.github.io/every-earth/
 
-- `data.js`: every title, timeline and crossover. Add a row to `TITLES`, then its id to a timeline in `STRANDS`.
+- `data.js`: every title, timeline and crossover, story order (`STORY`), and one timeline per What If...? world (`WORLDS`). Add a row to `TITLES`, then its id to a timeline in `STRANDS`.
 - `covers.js`: sets the title cards.
-- `tools/posters.mjs` and `.github/workflows/posters.yml`: look up official posters and US watch options once a day.
+- `tools/posters.mjs` and `.github/workflows/posters.yml`: look up official posters, US watch options and every episode once a day, and save them to the `data` branch.
 - `app.js`: layout, the opening, camera, drawing and controls.
 - `version.txt`: change it together with `VERSION` in `app.js` and the `?v=` tags in `index.html`, and open phones update themselves.
 

@@ -161,7 +161,7 @@ const STRANDS = [
 {id:'mcu',code:'Earth-616',name:'The Sacred Timeline',fam:'mcu',color:'#ffd79a',side:0,note:'The main MCU. It is called 616 on screen and Earth-199999 in Marvel’s reference books.',
  items:'iron-man incredible-hulk iron-man-2 thor first-avenger avengers iron-man-3 dark-world winter-soldier guardians age-of-ultron ant-man civil-war doctor-strange guardians-2 homecoming ragnarok black-panther infinity-war ant-man-wasp captain-marvel endgame far-from-home wandavision falcon-winter-soldier loki black-widow shang-chi eternals hawkeye no-way-home moon-knight multiverse-of-madness ms-marvel love-and-thunder i-am-groot she-hulk werewolf-by-night wakanda-forever holiday-special quantumania guardians-3 secret-invasion the-marvels echo deadpool-wolverine agatha brave-new-world born-again thunderbolts ironheart eyes-of-wakanda wonder-man one-last-kill brand-new-day visionquest doomsday secret-wars'},
 {id:'xmen',code:'Earth-10005',name:'The X-Men films',fam:'xmen',color:'#ffc53d',side:1,note:'Fox’s X-Men and Deadpool. Deadpool & Wolverine names it Earth-10005.',items:'x-men x2 last-stand origins-wolverine first-class the-wolverine days-of-future-past deadpool logan deadpool-2 deadpool-wolverine* doomsday*'},
-{id:'raimi',code:'Earth-96283',name:'Tobey Maguire’s Spider-Man',fam:'spider',color:'#ff5a4f',side:-1,note:'The Sam Raimi trilogy.',items:'spider-man spider-man-2 spider-man-3 no-way-home*'},
+{id:'raimi',code:'Earth-96283',name:'Tobey Maguire’s Spider-Man',fam:'spider',color:'#ff5a4f',side:-1,note:'The Sam Raimi trilogy. This Peter comes back in No Way Home, then again in Doomsday.',items:'spider-man spider-man-2 spider-man-3 no-way-home* doomsday*'},
 {id:'webb',code:'Earth-120703',name:'Andrew Garfield’s Spider-Man',fam:'spider',color:'#ff8a5c',side:-1,note:'The two Marc Webb films.',items:'amazing amazing-2 no-way-home*'},
 {id:'sony',code:'Earth-688',name:'Venom and friends',fam:'spider',color:'#c9a2ff',side:-1,note:'Sony’s Spider-Man Universe: the villains, without the Spider-Man.',items:'venom venom-2 no-way-home* morbius madame-web venom-3 kraven'},
 {id:'f828',code:'Earth-828',name:'First Steps',fam:'ff',color:'#6fd3ff',side:1,note:'The retro-future Fantastic Four of 2025.',items:'first-steps doomsday*'},
@@ -206,7 +206,7 @@ const STRANDS = [
 const CROSS = {
 'no-way-home':['Three Spider-Man timelines meet here, and Eddie Brock drops in from Earth-688.','spider-man-3 amazing-2 venom-2'],
 'deadpool-wolverine':['Characters from Blade, the 2003 Daredevil, the 2005 Fantastic Four and the X-Men films all wash up in this one.','logan blade elektra ff-2005 loki'],
-'doomsday':['Earth-616, Earth-828 and Earth-10005 collide.','thunderbolts first-steps x-men endgame'],
+'doomsday':['Earth-616, Earth-828, Earth-10005 and Earth-96283 collide. It opens with Tobey Maguire’s Spider-Man defending his world against Wolverine and Deadpool.','spider-man-3 deadpool-wolverine x-men first-steps thunderbolts endgame'],
 'multiverse-of-madness':['Visits Earth-838, home of a very different set of heroes.','wandavision loki what-if xmen-97'],
 'loki':['The branching starts here.','avengers what-if deadpool-wolverine'],
 'what-if':['Follows from the end of Loki’s first season, and starts a branch of its own.','loki marvel-zombies'],
@@ -221,7 +221,7 @@ const CROSS = {
 'venom-2':['The mid-credits scene moves Eddie to Earth-616.','no-way-home'],
 'morbius':['A villain from Homecoming slips across after No Way Home.','homecoming no-way-home'],
 'homecoming':['Its villain later turns up on Earth-688.','morbius civil-war'],
-'spider-man-3':['This Peter returns in No Way Home.','no-way-home'],
+'spider-man-3':['This Peter returns in No Way Home and in Doomsday.','no-way-home doomsday'],
 'amazing-2':['This Peter returns in No Way Home.','no-way-home'],
 'across-spiderverse':['Stops at, or nods to, several live-action and animated Spider-Man universes.','venom spider-man amazing spectacular'],
 'into-spiderverse':['Nicolas Cage voices a Noir here, eight years before playing one.','spider-noir'],
@@ -314,3 +314,45 @@ disc:['DVD or Blu-ray','https://www.amazon.com/s?k=Q+dvd&i=movies-tv'],
 };
 /* Posters and live watch options, refreshed daily by .github/workflows/posters.yml once a TMDB key is added */
 const LIVE = 'https://raw.githubusercontent.com/27nvelasquez/every-earth/data/titles.json';
+
+/* ---------- Story order ----------
+   When things happen, not when they came out. Main timeline: Disney+ timeline order, with years from Marvel's official timeline
+   where it gives one. "show.2" is season 2. Anything not listed happens when it was released. */
+const STORY = {
+'eyes-of-wakanda':1896,'first-avenger':1943,'captain-marvel':1995.5,'iron-man':2010.2,'iron-man-2':2011.2,'incredible-hulk':2011.3,'thor':2011.4,'avengers':2012.3,'iron-man-3':2012.95,'dark-world':2013.85,
+'winter-soldier':2014.2,'guardians':2014.5,'guardians-2':2014.7,'i-am-groot.1':2014.8,'i-am-groot.2':2014.85,'age-of-ultron':2015.3,'ant-man':2015.5,'civil-war':2016.3,'black-widow':2016.4,'black-panther':2016.5,'homecoming':2016.7,
+'doctor-strange':2017,'ragnarok':2017.8,'ant-man-wasp':2018.3,'infinity-war':2018.4,'endgame':2023.8,'loki.1':2023.82,'wandavision':2023.9,'shang-chi':2024.2,'falcon-winter-soldier':2024.3,'far-from-home':2024.5,'eternals':2024.7,
+'no-way-home':2024.85,'multiverse-of-madness':2024.9,'hawkeye':2024.96,'moon-knight':2025.2,'wakanda-forever':2025.3,'echo':2025.4,'she-hulk':2025.5,'ms-marvel':2025.6,'love-and-thunder':2025.7,'ironheart':2025.8,'werewolf-by-night':2025.85,
+'holiday-special':2025.97,'quantumania':2026.1,'guardians-3':2026.3,'secret-invasion':2026.5,'the-marvels':2026.6,'loki.2':2026.65,'deadpool-wolverine':2026.7,'agatha':2026.8,'born-again.1':2026.9,'brave-new-world':2027.2,'thunderbolts':2027.4,
+'first-steps':2027.5,'wonder-man':2027.6,'born-again.2':2027.7,'one-last-kill':2027.8,'brand-new-day':2028.4,'visionquest':2028.5,'doomsday':2028.8,'secret-wars':2029.5,
+'daredevil.1':2015.1,'jessica-jones.1':2015.4,'daredevil.2':2015.9,'luke-cage.1':2016.2,'iron-fist.1':2016.9,'defenders':2017.2,'punisher-series.1':2017.4,'jessica-jones.2':2017.6,'luke-cage.2':2017.7,'iron-fist.2':2017.8,'daredevil.3':2017.9,'punisher-series.2':2018,'jessica-jones.3':2018.1,
+'agent-carter.1':1946,'agent-carter.2':1947,'what-if':2023.84,'marvel-zombies':2023.95,'yfnsm':2016.6,'xmen-97.1':1997.6,'xmen-97.2':1998.6,
+'first-class':1962,'origins-wolverine':1979,'apocalypse':1983,'dark-phoenix':1992,'logan':2018.9,'madame-web':2003.5};
+/* Shown with a title's date */
+const SETIN = {
+'eyes-of-wakanda':'Set from 1260 BC to 1896','first-avenger':'Set in the 1940s','captain-marvel':'Set in 1995','iron-man':'Set in 2010','iron-man-2':'Set in 2011','incredible-hulk':'Set in 2011','thor':'Set in 2011','avengers':'Set in 2012','iron-man-3':'Set at Christmas 2012','dark-world':'Set in 2013','winter-soldier':'Set in 2014','guardians':'Set in 2014','guardians-2':'Set in 2014','age-of-ultron':'Set in 2015','ant-man':'Set in 2015','civil-war':'Set in 2016','black-widow':'Set in 2016','black-panther':'Set in 2016','homecoming':'Set in 2016','doctor-strange':'Set in 2016 and 2017','ragnarok':'Set in 2017','ant-man-wasp':'Set in 2018','infinity-war':'Set in 2018','endgame':'Set in 2018 and 2023','loki':'Set outside normal time','wandavision':'Set in 2023','falcon-winter-soldier':'Set in 2024','shang-chi':'Set in 2024','far-from-home':'Set in 2024','eternals':'Set in 2024','no-way-home':'Set in 2024','hawkeye':'Set at Christmas 2024','moon-knight':'Set in 2025','wakanda-forever':'Set in 2025','echo':'Set in 2025','she-hulk':'Set in 2025','ms-marvel':'Set in 2025','love-and-thunder':'Set in 2025','holiday-special':'Set at Christmas 2025','guardians-3':'Set in 2026','secret-invasion':'Set in 2026','the-marvels':'Set in 2026','agatha':'Set in 2026','brave-new-world':'Set in 2027','thunderbolts':'Set in 2027','brand-new-day':'Set in 2028','first-class':'Set in 1962','days-of-future-past':'Set in 1973 and 2023','apocalypse':'Set in 1983','dark-phoenix':'Set in 1992','logan':'Set in 2029','madame-web':'Set in 2003','first-steps':'Set in a retro-future 1960s'};
+/* In the episode view most What If...? episodes are a world of their own: [id, number, name, side, where it leaves the main timeline (title or year), episodes, note].
+   Numbers are the ones Marvel's reference sites use. * is a visit to another world's episode. */
+const WORLDS = [
+['wi-29929','Earth-29929','Ultron won',1,'age-of-ultron','1.8 1.9','Ultron got the body, then the stones. The team-up that stops him happens here.'],
+['wi-1093','Earth-TRN1093','The 1602 Avengers',-1,0,'2.8','The Avengers, a few centuries early. Captain Carter lands here.'],
+['wi-91233','Earth-91233','Strange Supreme',-1,'doctor-strange','1.4 1.8* 1.9* 2.9','The Doctor Strange who broke his own world.'],
+['wi-37','Many Earths','The Watcher disappears',1,0,'3.7 3.8','The two-part finale, with heroes from several earlier worlds.'],
+['wi-82111','Earth-82111','Captain Carter',1,'first-avenger','1.1 1.9* 2.5 2.8* 2.9* 3.7*','Peggy Carter took the serum. She turns up in more episodes than anyone.'],
+['wi-21818','Earth-21818','Star-Lord T’Challa',-1,1988,'1.2 1.9*','The Ravagers picked up a different boy.'],
+['wi-51825','Earth-51825','No Avengers',1,'iron-man-2','1.3 1.9*','Fury’s candidates were killed one by one.'],
+['wi-32938','Earth-32938','Killmonger’s war',-1,'iron-man','1.6 1.9*','Tony Stark was rescued by the wrong man.'],
+['wi-72124','Earth-72124','Party Thor',1,'thor','1.7 1.9* 3.4 3.7*','Thor grew up without a brother. Howard the Duck’s wedding is here too.'],
+['wi-43166','Earth-43166','Kahhori',-1,0,'2.6 2.9* 3.7*','The Tesseract fell in the lands of the Haudenosaunee.'],
+['wi-625','Earth-625','Nova Corps Nebula',1,'guardians','2.1','Nebula wears a badge.'],
+['wi-22','No number yet','Peter Quill attacks',-1,1988,'2.2','Ego got his son back early.'],
+['wi-1090','Earth-TRN1090','Happy Hogan’s Christmas',1,'avengers','2.3','One very bad holiday party at Avengers Tower.'],
+['wi-24','No number yet','Iron Man on Sakaar',-1,'avengers','2.4','Tony fell out of the Battle of New York and kept falling.'],
+['wi-27','No number yet','Hela and the Ten Rings',1,0,'2.7','Odin’s daughter was banished to ancient China.'],
+['wi-1491','Earth-TRN1491','Mech Avengers',-1,'incredible-hulk','3.1','Bruce Banner’s cure went very wrong.'],
+['wi-1492','Earth-TRN1492','Agatha in Hollywood',1,1930,'3.2','A witch in the golden age of film.'],
+['wi-1493','Earth-TRN1493','Red Guardian',-1,1991,'3.3','Someone got in the Winter Soldier’s way.'],
+['wi-35','No number yet','The Emergence',1,'eternals','3.5','The Celestial woke up.'],
+['wi-36','No number yet','1872',-1,1890,'3.6','The Ten Rings in the Old West.'],
+];
+const EPISODES = 'https://raw.githubusercontent.com/27nvelasquez/every-earth/data/episodes.json';
