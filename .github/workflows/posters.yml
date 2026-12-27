@@ -24,6 +24,6 @@ jobs:
       - name: Save the list
         run: |
           [ -f /tmp/out/titles.json ] || exit 0
-          cd /tmp/out && git init -q -b data && git add titles.json
+          cd /tmp/out && git init -q -b data && git add titles.json episodes.json
           git -c user.name=every-earth -c user.email=actions@users.noreply.github.com commit -qm "Posters and watch options"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data

@@ -43,7 +43,8 @@ async function find(id, title, date, kind) {
   return best;
 }
 const tidy = l => [...new Set((l || []).map(p => p.provider_name).filter(n => !/Channel$|Channels? ?$|Spectrum|Standard with Ads|with Ads$/i.test(n) || n === 'The Roku Channel'))].slice(0, 5);
-const t = {}, missed = [];
+const t = {}, missed = [], ep = {};
+const cut = (s, n) => { s = (s || '').replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n)) + '...'; };
 for (const [id, title, date, kind] of TITLES) {
   const f = await find(id, title, date, kind);
   if (!f) { missed.push(title); continue; }
@@ -51,8 +52,20 @@ for (const [id, title, date, kind] of TITLES) {
   const v = { p: f.p || '' }, w = (await get(`/${f.type}/${f.id}/watch/providers`))?.results?.US;
   if (w) { v.w = {}; for (const [k, l] of [['s', w.flatrate], ['f', [...(w.free || []), ...(w.ads || [])]], ['r', w.rent], ['b', w.buy]]) { const a = tidy(l); if (a.length) v.w[k] = a; } if (!Object.keys(v.w).length) delete v.w; }
   t[id] = v;
+  if (f.type === 'tv') {                                  // every season and episode, for the Episodes view
+    const show = await get(`/tv/${f.id}`), out = [];
+    for (const z of show?.seasons || []) {
+      if (!z.season_number || !z.episode_count) continue;
+      const full = await get(`/tv/${f.id}/season/${z.season_number}`), e = (full?.episodes || []).map(x => [x.episode_number, x.name || '', x.air_date || '', x.still_path || '', cut(x.overview, 260)]);
+      if (e.length) out.push({ n: z.season_number, p: z.poster_path || '', e });
+    }
+    if (out.length) ep[id] = out;
+  }
 }
 const posters = Object.values(t).filter(v => v.p).length;
 if (posters < 40) { console.log(`::error::Only ${posters} posters found, so the last good list stays.`); process.exit(1); }
 fs.writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString(), t }));
+fs.writeFileSync(OUT.replace('titles', 'episodes'), JSON.stringify({ updated: new Date().toISOString(), e: ep }));
+const count = Object.values(ep).flat().reduce((a, z) => a + z.e.length, 0);
+console.log(`${count} episodes in ${Object.values(ep).flat().length} seasons of ${Object.keys(ep).length} shows`);
 console.log(`${posters} posters, ${Object.values(t).filter(v => v.w).length} with watch options. No match: ${missed.join(', ') || 'none'}`);
