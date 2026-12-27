@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <title>Every Earth</title>
 <meta name="claude:search" content="An interactive star map of every Marvel movie and show, laid out as glowing timelines that branch and join in space. Swipe along a universe, pinch to zoom, and tap a hotspot for the title's universe number, story, cast, crossovers and where to watch. An unofficial MCU multiverse timeline and watch guide with title cards.">
+<!-- Only this site's own code may run. Data comes from this repository's list, pictures from TMDB, fonts from Google. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://image.tmdb.org https://www.themoviedb.org; connect-src 'self' https://raw.githubusercontent.com/27nvelasquez/every-earth/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060a0f">
 <meta name="description" content="Every Marvel movie and show on animated, branching timelines. Swipe through universes, tap a hotspot, see where to watch. An unofficial fan map.">
@@ -230,6 +233,5 @@ body:not(.live) .tmdb{display:none}.copy{max-width:62ch}.copy p{margin-top:14px}
 <script src="data.js"></script>
 <script src="covers.js"></script>
 <script src="app.js"></script>
-<script>if("serviceWorker"in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
 </html>

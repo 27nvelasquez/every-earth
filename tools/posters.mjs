@@ -35,7 +35,7 @@ async function find(id, title, date, kind) {
         const d = Date.parse(x.release_date || x.first_air_date || ''), off = isNaN(d) ? 9999 : Math.abs(d - day) / 864e5, like = Math.max(...names.map(n => Math.max(alike(n, x.title || x.name), alike(n, x.original_title || x.original_name || ''))));
         if (off > 370 || like < .5) continue;             // wrong year or wrong name: better no poster than the wrong one
         const s = like * 2 - off / 200 + (x.poster_path ? .3 : 0);
-        if (!best || s > best.s) best = { s, type, id: x.id, p: x.poster_path, name: x.title || x.name };
+        if (!best || s > best.s) best = { s, type, id: x.id, p: x.poster_path, name: x.title || x.name, date: x.release_date || x.first_air_date, off };
       }
     }
     if (best) break;
@@ -47,6 +47,7 @@ const t = {}, missed = [];
 for (const [id, title, date, kind] of TITLES) {
   const f = await find(id, title, date, kind);
   if (!f) { missed.push(title); continue; }
+  if (plain(f.name) !== plain(title) || f.off > 30) console.log(`check: ${title} (${date}) -> ${f.name} (${f.date}) ${f.type}/${f.id} ${f.p}`);
   const v = { p: f.p || '' }, w = (await get(`/${f.type}/${f.id}/watch/providers`))?.results?.US;
   if (w) { v.w = {}; for (const [k, l] of [['s', w.flatrate], ['f', [...(w.free || []), ...(w.ads || [])]], ['r', w.rent], ['b', w.buy]]) { const a = tidy(l); if (a.length) v.w[k] = a; } if (!Object.keys(v.w).length) delete v.w; }
   t[id] = v;

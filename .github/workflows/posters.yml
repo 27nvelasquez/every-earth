@@ -11,7 +11,9 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      # Plain git and Node only: no outside code runs in the job that holds the key
+      - name: Get this repository
+        run: git clone -q --depth 1 "https://github.com/${{ github.repository }}" .
       - name: Look everything up
         env:
           # TMDB_KEY is the name to use; the others are common ways to write it

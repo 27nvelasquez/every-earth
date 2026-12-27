@@ -140,7 +140,7 @@ function nextPoster(){while(busy<4&&queue.length){let i=0;queue.forEach((t,j)=>{
     im.onload=()=>{busy--;t.art2=im;if(atlasDone)stamp(t);nextPoster()};im.onerror=()=>{busy--;nextPoster()};im.src=t.poster.replace('/w342/','/w185/')}}
 let mips=0;function stamp(t){if(!t.art2)return;try{const k=Math.max(CW/t.art2.width,CH/t.art2.height);cellG.drawImage(t.art2,(CW-t.art2.width*k)/2,(CH-t.art2.height*k)/2,t.art2.width*k,t.art2.height*k);gl.bindTexture(gl.TEXTURE_2D,tex.a);gl.texSubImage2D(gl.TEXTURE_2D,0,t.i%COLS*CW,(t.i/COLS|0)*CH,gl.RGBA,gl.UNSIGNED_BYTE,cell);clearTimeout(mips);mips=setTimeout(()=>{gl.bindTexture(gl.TEXTURE_2D,tex.a);gl.generateMipmap(gl.TEXTURE_2D)},400)}catch(e){t.art2=null}}
 function overlay(box,t){if(!t.poster)return;const im=el('img');im.alt='';im.decoding='async';im.onload=()=>im.classList.add('in');im.onerror=()=>im.remove();im.src=t.poster;box.append(im)}
-fetch(LIVE).then(r=>r.ok?r.json():null).then(d=>{if(!d?.t)return;for(const id in d.t){const t=T[id],v=d.t[id];if(!t)continue;if(/^\/[\w-]+\.(jpg|png)$/.test(v.p||'')){t.poster='https://image.tmdb.org/t/p/w342'+v.p;queue.push(t)}if(v.w)t.live=v.w}t0live=d.updated;document.body.classList.add('live');$('tmdb').src=$('tmdb').dataset.src;nextPoster();if(track){buildCar();center(idx,false);details()}}).catch(()=>{});
+fetch(LIVE).then(r=>r.ok?r.json():null).then(d=>{if(!d?.t)return;for(const id in d.t){const t=T[id],v=d.t[id];if(!t)continue;if(/^\/[\w-]+\.(jpg|png)$/.test(v.p||'')){t.poster='https://image.tmdb.org/t/p/w342'+v.p;queue.push(t)}if(v.w){const w={};for(const k of'sfrb')if(Array.isArray(v.w[k]))w[k]=v.w[k].filter(n=>typeof n==='string'&&n.length<40).slice(0,6);t.live=w}}t0live=isNaN(Date.parse(d.updated))?Date.now():d.updated;document.body.classList.add('live');$('#tmdb').src=$('#tmdb').dataset.src;nextPoster();if(track){buildCar();center(idx,false);details()}}).catch(e=>console.warn('Poster list:',e));
 let t0live='';
 const START='no-way-home',order=[...NODES].sort((a,b)=>Math.abs(a.x-T[START].x)-Math.abs(b.x-T[START].x));
 let was='';
@@ -290,11 +290,11 @@ function go(d){const n=clamp(idx+d,0,track.list.length-1);if(n===idx)return;sele
 $('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);$('#close').onclick=shut;
 function thumb(t,w,h){const x=el('div','th'),c=el('canvas');c.width=w*3;c.height=h*3;paintCover(c.getContext('2d'),w*3,h*3,t);x.append(c);overlay(x,t);return x}
 /* Stream, free, rent and buy, right in the sheet. Live data wins over the built-in list. */
-const NAMES={'Disney Plus':'disney','Amazon Prime Video':'prime','Amazon Video':'prime','Apple TV Store':'apple','Apple TV':'apple','Fandango At Home':'fandango','Netflix':'netflix','Hulu':'hulu','HBO Max':'hbomax','MGM Plus':'mgmplus','MGM+':'mgmplus','Starz':'starz','AMC+':'amcplus','fuboTV':'fubo','YouTube TV':'youtubetv','YouTube':'youtube','YouTube Free':'youtube','Tubi TV':'tubi','Plex':'plex','The Roku Channel':'roku','The CW':'cw'};
+const NAMES={'Disney Plus':'disney','Amazon Prime Video':'prime','Amazon Video':'prime','Google Play Movies':'google','Apple TV Store':'apple','Apple TV':'apple','Fandango At Home':'fandango','Netflix':'netflix','Hulu':'hulu','HBO Max':'hbomax','MGM Plus':'mgmplus','MGM+':'mgmplus','Starz':'starz','AMC+':'amcplus','fuboTV':'fubo','YouTube TV':'youtubetv','YouTube':'youtube','YouTube Free':'youtube','Tubi TV':'tubi','Plex':'plex','The Roku Channel':'roku','The CW':'cw'};
 function places(t,future){const L=t.live,W=WHERE[t.id];if(!L&&!W)return[];const q=encodeURIComponent(t.title.replace(/[*]/g,'')),box=el('div');box.id='where2';
   const row=(name,list)=>{if(!list.length)return;const d=el('div','svc'),u=el('div');d.append(el('b','',name),u);for(const c of new Set(list)){const v=SERVICES[c],a=el('a','',v?v[0]:c);a.href=v?v[1].replace('Q',q):'https://www.justwatch.com/us/search?q='+q;a.target='_blank';a.rel='noopener';u.append(a)}box.append(d)};
   const own=t.dp?c=>c!=='disney':()=>true,code=n=>NAMES[n]||n,pick=k=>(L?(L[k]||[]).map(code):(W[k]||'').split(' ').filter(Boolean)).filter(own);
-  row('Stream',pick('s'));row('Free with ads',pick('f'));row('Rent',pick('r'));row('Buy',pick('b'));if(W?.n&&!(L&&(L.s||L.f||L.r||L.b)))box.prepend(el('p','',W.n));
+  row('Stream',pick('s'));row('Free with ads',pick('f'));const rent=pick('r'),buy=pick('b');if(rent.length&&rent.length===buy.length&&rent.every(c=>buy.includes(c)))row('Rent or buy',rent);else{row('Rent',rent);row('Buy',buy)}if(W?.n&&!(L&&(L.s||L.f||L.r||L.b)))box.prepend(el('p','',W.n));
   if(!box.children.length)return[];if(!future&&box.querySelector('.svc')){const m=el('p','fine',L?`US options from JustWatch, updated ${new Date(t0live).toLocaleDateString('en-US',{month:'long',day:'numeric'})}. `:'US options, checked December 26, 2026. '),a=el('a','','See every option');a.href='https://www.justwatch.com/us/search?q='+q;a.target='_blank';a.rel='noopener';m.append(a);box.append(m)}
   return[el('h3','','Where to watch'),box]}
 function details(){const t=cur,s=track,n=s.list.length;const k=$('#track');k.replaceChildren(el('b','',s.name),`${s.code}${n>1?`, ${idx+1} of ${n}`:''}`);
@@ -337,3 +337,5 @@ else{
   self.everyEarth={cam,T,S,select,fly,NODES,STRANDS,gaze,stats:()=>({scale,slow,grow,vis:vis.length}),hold(t){running=false;time=t??time;frame++;step(t===undefined?.05:0);draw();labels();if(frame%8===0)dock()}};
 }
 }
+/* keeps a copy for offline use, on the live site only */
+if("serviceWorker"in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});

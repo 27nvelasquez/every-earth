@@ -295,6 +295,7 @@ const SERVICES = {
 disney:['Disney+','https://www.disneyplus.com/'],
 prime:['Prime Video','https://www.amazon.com/s?k=Q&i=instant-video'],
 apple:['Apple TV','https://tv.apple.com/us/search?term=Q'],
+google:['Google Play','https://play.google.com/store/search?q=Q&c=movies'],
 fandango:['Fandango at Home','https://athome.fandango.com/content/browse/search?searchString=Q'],
 netflix:['Netflix','https://www.netflix.com/search?q=Q'],
 hulu:['Hulu','https://www.hulu.com/search?q=Q'],
