@@ -2,7 +2,10 @@
 // Runs daily from .github/workflows/posters.yml. Needs a TMDB key in TMDB_KEY.
 import fs from 'node:fs';
 const KEY = (process.env.TMDB_KEY || '').trim(), API = process.env.TMDB_API || 'https://api.themoviedb.org/3', OUT = process.argv[2] || 'titles.json';
-if (!KEY) { console.log('::notice::No TMDB_KEY secret yet, so the app keeps its title cards.'); process.exit(0); }
+if (!KEY) {
+  console.log(process.env.SAVED_AS_VARIABLE === 'true' ? '::warning::The TMDB key is saved under Variables, which is public. Move it to Secrets.' : '::notice::No TMDB_KEY secret yet, so the app keeps its title cards.');
+  process.exit(0);
+}
 const TITLES = new Function(fs.readFileSync(new URL('../data.js', import.meta.url), 'utf8') + ';return TITLES')();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function get(path, q = {}) {
